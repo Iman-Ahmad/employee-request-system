@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Department {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+
+  employees Employee[]
+}
+
+model Employee {
+  id Int @id @default(autoincrement())
+
+  fullName String
+
+  position String
+
+  departmentId Int
+
+  department Department @relation(fields: [departmentId], references: [id])
+
+  createdRequests Request[] @relation("Author")
+
+  assignedRequests Request[] @relation("Executor")
+}
+
+model Request {
+  id Int @id @default(autoincrement())
+
+  number String @unique
+
+  createdAt DateTime @default(now())
+
+  description String
+
+  deadline DateTime
+
+  status RequestStatus
+
+  authorId Int
+
+  executorId Int
+
+  author Employee @relation("Author", fields: [authorId], references: [id])
+
+  executor Employee @relation("Executor", fields: [executorId], references: [id])
+  
+  @@index([executorId])
+
+  @@index([status])
+
+  @@index([deadline])
+
+  @@index([executorId,status,deadline])
+}
+
+enum RequestStatus {
+  NEW
+  IN_PROGRESS
+  COMPLETED
+}
